@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1 - 10 algengustu námsorðin</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background-color: #f0f4f8; 
+            margin: 0;
+            padding: 2vh 5vw; 
+            height: 95vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            background: white; 
+            padding: 25px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            color: #1a73e8;
+            font-size: 2em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #34a853;
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        #target-word { 
+            font-size: 3em; 
+            color: #1a73e8; 
+            margin-bottom: 5px;
+        }
+        #definition {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        #example {
+            font-size: 1.2em;
+            color: #555;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .btn { 
+            padding: 12px 25px; 
+            font-size: 1.2em; 
+            margin: 5px; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 8px; 
+            background-color: #1a73e8; 
+            color: white; 
+            transition: 0.3s; 
+            font-weight: bold;
+        }
+        .btn:hover { background-color: #1557b0; transform: scale(1.02); }
+        .recording { background-color: #d93025; animation: pulse 1.5s infinite; }
+        .recording:hover { background-color: #b3140b; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #media-box { 
+            font-size: 1.05em; 
+            color: #444; 
+            text-align: left; 
+            background: #f8fbff; 
+            padding: 15px 30px; 
+            border-radius: 12px; 
+            line-height: 1.6; 
+            border-left: 6px solid #1a73e8; 
+            margin-top: 10px;
+            overflow-y: auto; 
+            flex-grow: 1;
+            max-height: 25vh; 
+        }
+        .lang-block {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .lang-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        
+        #spoken {
+            margin-top: 10px; 
+            font-size: 1.4em;
+            font-style: italic; 
+            color: #555;
+        }
+        #result {
+            font-weight: bold; 
+            font-size: 1.8em; 
+            margin-top: 5px; 
+            color: #1a73e8;
+        }
+        .nav-btns { margin-top: 15px; flex-shrink: 0; }
+        #counter { font-size: 1.2em; color: #666; font-weight: bold; margin-bottom: 5px; }
+        
+        #studentName {
+            font-size: 1.5em;
+            padding: 10px;
+            margin: 20px 0;
+            width: 80%;
+            max-width: 400px;
+            border: 2px solid #1a73e8;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .instruction {
+            font-size: 1.1em;
+            color: #d93025;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>1 - 10 algengustu námsorðin</h1>
+    
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="counter"></div>
+    
+    <div class="instruction">Athugið: Segðu bara feitletraða orðið upphátt!</div>
+    
+    <div id="target-word"></div>
+    <div id="definition"></div>
+    <div id="example"></div>
+    
+    <div style="flex-shrink: 0;">
+        <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
+    </div>
+    
+    <div id="spoken"></div>
+    <div id="result"></div>
+
+    <div id="media-box"></div>
+
+    <div class="nav-btns">
+        <button class="btn" style="background-color: #5f6368;" onclick="prevExercise()">⬅️ Fyrri</button>
+        <button class="btn" style="background-color: #5f6368;" onclick="nextExercise()">Næsta ➡️</button>
+    </div>
+</div>
+
+<script>
+const exerciseData = [
+    { 
+        word: "Einnig",
+        def: "Þýðir nákvæmlega það sama og orðið „líka“.",
+        ex: "Dæmi: Ég ætla <b>einnig</b> að mæta á fundinn á morgun.",
+        translations: `
+            <div class="lang-block">Enska: <b>Also</b> - Means exactly the same as the word "too/also".<br><i>Ex: I am <b>also</b> going to attend the meeting tomorrow.</i></div>
+            <div class="lang-block">Pólska: <b>Również</b> - Oznacza dokładnie to samo co słowo „także”.<br><i>Ex: Zamierzam <b>również</b> jutro wziąć udział w spotkaniu.</i></div>
+            <div class="lang-block">Litháíska: <b>Taip pat</b> - Reiškia lygiai tą patį, ką žodis „taip pat“.<br><i>Ex: Aš <b>taip pat</b> ketinu dalyvauti susitikime rytoj.</i></div>
+            <div class="lang-block">Spænska: <b>También</b> - Significa exactamente lo mismo que la palabra "también".<br><i>Ex: Yo <b>también</b> voy a asistir a la reunión de mañana.</i></div>
+            <div class="lang-block">Víetnamska: <b>Cũng</b> - Có nghĩa chính xác giống như từ "cũng".<br><i>Ex: Tôi <b>cũng</b> định tham dự cuộc họp vào ngày mai.</i></div>
+            <div class="lang-block">Arabíska: <b>أيضاً</b> - تعني بالضبط نفس كلمة "أيضاً".<br><i>Ex: سأحضر <b>أيضاً</b> الاجتماع غداً.</i></div>
+            <div class="lang-block">Rússneska: <b>Также</b> - Означает то же самое, что и слово «тоже».<br><i>Ex: Я <b>также</b> собираюсь присутствовать на собрании завтра.</i></div>
+            <div class="lang-block">Úkraínska: <b>Також</b> - Означає точно те ж саме, що й слово «теж».<br><i>Ex: Я <b>також</b> збираюся бути присутнім на зустрічі завтра.</i></div>
+            <div class="lang-block">Persneska: <b>همچنین</b> - دقیقاً به همان معنای کلمه «همچنین» است.<br><i>Ex: من <b>همچنین</b> قصد دارم فردا در جلسه شرکت کنم.</i></div>
+        `
+    },
+    { 
+        word: "Hluti",
+        def: "Partur af einhverju stærra, ekki allt.",
+        ex: "Dæmi: Þessi bók er stór <b>hluti</b> af mínu lífi.",
+        translations: `
+            <div class="lang-block">Enska: <b>Part</b> - A piece of something bigger, not the whole.<br><i>Ex: This book is a big <b>part</b> of my life.</i></div>
+            <div class="lang-block">Pólska: <b>Część</b> - Fragment czegoś większego, nie całość.<br><i>Ex: Ta książka to duża <b>część</b> mojego życia.</i></div>
+            <div class="lang-block">Litháíska: <b>Dalis</b> - Kažko didesnio dalis, ne visuma.<br><i>Ex: Ši knyga yra didelė mano gyvenimo <b>dalis</b>.</i></div>
+            <div class="lang-block">Spænska: <b>Parte</b> - Un pedazo de algo más grande, no todo.<br><i>Ex: Este libro es una gran <b>parte</b> de mi vida.</i></div>
+            <div class="lang-block">Víetnamska: <b>Phần</b> - Một phần của cái gì đó lớn hơn, không phải tất cả.<br><i>Ex: Cuốn sách này là một <b>phần</b> lớn trong cuộc đời tôi.</i></div>
+            <div class="lang-block">Arabíska: <b>جزء</b> - قطعة من شيء أكبر، وليس الكل.<br><i>Ex: هذا الكتاب <b>جزء</b> كبير من حياتي.</i></div>
+            <div class="lang-block">Rússneska: <b>Часть</b> - Кусочек чего-то большего, не все.<br><i>Ex: Эта книга — большая <b>часть</b> моей жизни.</i></div>
+            <div class="lang-block">Úkraínska: <b>Частина</b> - Шматочок чогось більшого, не все.<br><i>Ex: Ця книга — велика <b>частина</b> мого життя.</i></div>
+            <div class="lang-block">Persneska: <b>بخش</b> - قسمتی از یک چیز بزرگتر، نه همه آن.<br><i>Ex: این کتاب <b>بخش</b> بزرگی از زندگی من است.</i></div>
+        `
+    },
+    { 
+        word: "Áhrif",
+        def: "Þegar eitthvað lætur annað gerast, breytast eða líða vel eða illa.",
+        ex: "Dæmi: Góð tónlist hefur alltaf jákvæð <b>áhrif</b> á skapið mitt.",
+        translations: `
+            <div class="lang-block">Enska: <b>Effect / Influence</b> - When something makes another thing happen, change, or feel good/bad.<br><i>Ex: Good music always has a positive <b>effect</b> on my mood.</i></div>
+            <div class="lang-block">Pólska: <b>Wpływ</b> - Kiedy coś sprawia, że inna rzecz się dzieje, zmienia lub czuje dobrze/źle.<br><i>Ex: Dobra muzyka zawsze ma pozytywny <b>wpływ</b> na mój nastrój.</i></div>
+            <div class="lang-block">Litháíska: <b>Poveikis</b> - Kai kažkas priverčia kitą dalyką nutikti, pasikeisti arba jaustis gerai/blogai.<br><i>Ex: Gera muzika visada turi teigiamą <b>poveikį</b> mano nuotaikai.</i></div>
+            <div class="lang-block">Spænska: <b>Efecto / Influencia</b> - Cuando algo hace que otra cosa suceda, cambie o se sienta bien/mal.<br><i>Ex: La buena música siempre tiene un <b>efecto</b> positivo en mi estado de ánimo.</i></div>
+            <div class="lang-block">Víetnamska: <b>Ảnh hưởng</b> - Khi điều gì đó làm cho điều khác xảy ra, thay đổi hoặc cảm thấy tốt/xấu.<br><i>Ex: Âm nhạc hay luôn có <b>ảnh hưởng</b> tích cực đến tâm trạng của tôi.</i></div>
+            <div class="lang-block">Arabíska: <b>تأثير</b> - عندما يجعل شيء ما شيئًا آخر يحدث، يتغير، أو يشعر بالرضا/السوء.<br><i>Ex: الموسيقى الجيدة لها دائمًا <b>تأثير</b> إيجابي على مزاجي.</i></div>
+            <div class="lang-block">Rússneska: <b>Влияние</b> - Когда что-то заставляет другое происходить, меняться или чувствовать себя хорошо/плохо.<br><i>Ex: Хорошая музыка всегда оказывает положительное <b>влияние</b> на мое настроение.</i></div>
+            <div class="lang-block">Úkraínska: <b>Вплив</b> - Коли щось змушує інше відбуватися, змінюватися або відчувати себе добре/погано.<br><i>Ex: Хороша музика завжди має позитивний <b>вплив</b> на мій настрій.</i></div>
+            <div class="lang-block">Persneska: <b>تأثیر</b> - وقتی چیزی باعث می‌شود اتفاقی بیفتد، تغییر کند یا احساس خوب/بدی ایجاد کند.<br><i>Ex: موسیقی خوب همیشه <b>تأثیر</b> مثبتی بر روحیه من دارد.</i></div>
+        `
+    },
+    { 
+        word: "Breyting",
+        def: "Þegar eitthvað hættir að vera alveg eins og verður öðruvísi.",
+        ex: "Dæmi: Það er mikil <b>breyting</b> fyrir mig að byrja í nýjum skóla.",
+        translations: `
+            <div class="lang-block">Enska: <b>Change</b> - When something stops being exactly the same and becomes different.<br><i>Ex: It is a big <b>change</b> for me to start in a new school.</i></div>
+            <div class="lang-block">Pólska: <b>Zmiana</b> - Kiedy coś przestaje być takie samo i staje się inne.<br><i>Ex: Rozpoczęcie nauki w nowej szkole to dla mnie duża <b>zmiana</b>.</i></div>
+            <div class="lang-block">Litháíska: <b>Pokytis</b> - Kai kažkas nustoja būti visiškai toks pat ir tampa kitoks.<br><i>Ex: Man tai didelis <b>pokytis</b> pradėti mokytis naujoje mokykloje.</i></div>
+            <div class="lang-block">Spænska: <b>Cambio</b> - Cuando algo deja de ser exactamente igual y se vuelve diferente.<br><i>Ex: Es un gran <b>cambio</b> para mí empezar en una nueva escuela.</i></div>
+            <div class="lang-block">Víetnamska: <b>Thay đổi</b> - Khi một cái gì đó không còn giống hệt như cũ và trở nên khác biệt.<br><i>Ex: Bắt đầu học ở một ngôi trường mới là một <b>thay đổi</b> lớn đối với tôi.</i></div>
+            <div class="lang-block">Arabíska: <b>تغيير</b> - عندما يتوقف شيء ما عن كونه كما هو تمامًا ويصبح مختلفًا.<br><i>Ex: إنه <b>تغيير</b> كبير بالنسبة لي أن أبدأ في مدرسة جديدة.</i></div>
+            <div class="lang-block">Rússneska: <b>Изменение</b> - Когда что-то перестает быть точно таким же и становится другим.<br><i>Ex: Начать учиться в новой школе — это большое <b>изменение</b> для меня.</i></div>
+            <div class="lang-block">Úkraínska: <b>Зміна</b> - Коли щось перестає бути точно таким самим і стає іншим.<br><i>Ex: Почати вчитися в новій школі — це велика <b>зміна</b> для мене.</i></div>
+            <div class="lang-block">Persneska: <b>تغییر</b> - وقتی چیزی دقیقاً همانطور که هست نمی‌ماند و متفاوت می‌شود.<br><i>Ex: شروع در یک مدرسه جدید <b>تغییر</b> بزرگی برای من است.</i></div>
+        `
+    },
+    { 
+        word: "Mikilvægur",
+        def: "Eitthvað sem skiptir mjög miklu máli.",
+        ex: "Dæmi: Góður svefn er mér mjög <b>mikilvægur</b> á hverri nóttu.",
+        translations: `
+            <div class="lang-block">Enska: <b>Important</b> - Something that matters a lot.<br><i>Ex: Good sleep is very <b>important</b> to me every night.</i></div>
+            <div class="lang-block">Pólska: <b>Ważny</b> - Coś, co ma duże znaczenie.<br><i>Ex: Dobry sen jest dla mnie bardzo <b>ważny</b> każdej nocy.</i></div>
+            <div class="lang-block">Litháíska: <b>Svarbus</b> - Kažkas, kas reiškia labai daug.<br><i>Ex: Geras miegas man yra labai <b>svarbus</b> kiekvieną naktį.</i></div>
+            <div class="lang-block">Spænska: <b>Importante</b> - Algo que importa mucho.<br><i>Ex: Dormir bien es muy <b>importante</b> para mí cada noche.</i></div>
+            <div class="lang-block">Víetnamska: <b>Quan trọng</b> - Một điều gì đó có ý nghĩa rất lớn.<br><i>Ex: Giấc ngủ ngon rất <b>quan trọng</b> đối với tôi mỗi đêm.</i></div>
+            <div class="lang-block">Arabíska: <b>مهم</b> - شيء يهم كثيرا.<br><i>Ex: النوم الجيد <b>مهم</b> جدا لي كل ليلة.</i></div>
+            <div class="lang-block">Rússneska: <b>Важный</b> - То, что имеет большое значение.<br><i>Ex: Хороший сон очень <b>важен</b> для меня каждую ночь.</i></div>
+            <div class="lang-block">Úkraínska: <b>Важливий</b> - Те, що має велике значення.<br><i>Ex: Хороший сон дуже <b>важливий</b> для мене кожної ночі.</i></div>
+            <div class="lang-block">Persneska: <b>مهم</b> - چیزی که اهمیت زیادی دارد.<br><i>Ex: خواب خوب هر شب برای من بسیار <b>مهم</b> است.</i></div>
+        `
+    },
+    { 
+        word: "Einstaklingur",
+        def: "Ein manneskja eða ein persóna.",
+        ex: "Dæmi: Ég er frekar rólegur <b>einstaklingur</b> dagsdaglega.",
+        translations: `
+            <div class="lang-block">Enska: <b>Individual / Person</b> - One human being.<br><i>Ex: I am a rather calm <b>individual</b> on a daily basis.</i></div>
+            <div class="lang-block">Pólska: <b>Jednostka / Osoba</b> - Jeden człowiek lub jedna osoba.<br><i>Ex: Na co dzień jestem dość spokojną <b>osobą</b>.</i></div>
+            <div class="lang-block">Litháíska: <b>Asmuo</b> - Vienas žmogus arba viena asmenybė.<br><i>Ex: Kasdienybėje esu gana ramus <b>asmuo</b>.</i></div>
+            <div class="lang-block">Spænska: <b>Individuo / Persona</b> - Un ser humano.<br><i>Ex: Soy un <b>individuo</b> bastante tranquilo en el día a día.</i></div>
+            <div class="lang-block">Víetnamska: <b>Cá nhân</b> - Một con người hoặc một người.<br><i>Ex: Tôi là một <b>cá nhân</b> khá trầm tính hàng ngày.</i></div>
+            <div class="lang-block">Arabíska: <b>فرد / شخص</b> - إنسان واحد أو شخص واحد.<br><i>Ex: أنا <b>فرد</b> هادئ إلى حد ما على أساس يومي.</i></div>
+            <div class="lang-block">Rússneska: <b>Личность / Человек</b> - Один человек или одна персона.<br><i>Ex: Я довольно спокойный <b>человек</b> в повседневной жизни.</i></div>
+            <div class="lang-block">Úkraínska: <b>Особистість / Людина</b> - Одна людина або одна персона.<br><i>Ex: Я досить спокійна <b>людина</b> в повсякденному житті.</i></div>
+            <div class="lang-block">Persneska: <b>فرد / شخص</b> - یک انسان یا یک شخص.<br><i>Ex: من به طور روزمره <b>فردی</b> نسبتاً آرام هستم.</i></div>
+        `
+    },
+    { 
+        word: "Starf",
+        def: "Vinna sem maður sinnir og fær oftast borgað fyrir.",
+        ex: "Dæmi: Þetta er mjög skemmtilegt og fjölbreytt <b>starf</b>.",
+        translations: `
+            <div class="lang-block">Enska: <b>Job / Work</b> - Work that one does and usually gets paid for.<br><i>Ex: This is a very fun and diverse <b>job</b>.</i></div>
+            <div class="lang-block">Pólska: <b>Praca</b> - Praca, którą wykonujesz i za którą zazwyczaj dostajesz wynagrodzenie.<br><i>Ex: To bardzo zabawna i różnorodna <b>praca</b>.</i></div>
+            <div class="lang-block">Litháíska: <b>Darbas</b> - Darbas, kurį atlieki ir už kurį paprastai gauni atlyginimą.<br><i>Ex: Tai labai smagus ir įvairiapusis <b>darbas</b>.</i></div>
+            <div class="lang-block">Spænska: <b>Trabajo / Empleo</b> - Trabajo que uno hace y por el cual generalmente recibe pago.<br><i>Ex: Este es un <b>trabajo</b> muy divertido y diverso.</i></div>
+            <div class="lang-block">Víetnamska: <b>Công việc</b> - Công việc mà người ta làm và thường được trả tiền.<br><i>Ex: Đây là một <b>công việc</b> rất thú vị và đa dạng.</i></div>
+            <div class="lang-block">Arabíska: <b>وظيفة</b> - عمل يقوم به المرء وعادة ما يتقاضى أجراً عليه.<br><i>Ex: هذه <b>وظيفة</b> ممتعة ومتنوعة للغاية.</i></div>
+            <div class="lang-block">Rússneska: <b>Работа / Профессия</b> - Труд, который человек выполняет и обычно получает за него деньги.<br><i>Ex: Это очень веселая и разнообразная <b>работа</b>.</i></div>
+            <div class="lang-block">Úkraínska: <b>Робота / Професія</b> - Праця, яку людина виконує і зазвичай отримує за неї гроші.<br><i>Ex: Це дуже весела та різноманітна <b>робота</b>.</i></div>
+            <div class="lang-block">Persneska: <b>شغل / کار</b> - کاری که شخص انجام می‌دهد و معمولاً برای آن دستمزد می‌گیرد.<br><i>Ex: این یک <b>شغل</b> بسیار سرگرم کننده و متنوع است.</i></div>
+        `
+    },
+    { 
+        word: "Síðan",
+        def: "Þýðir það sama og „á eftir“ eða „seinna“. Sýnir röð atburða.",
+        ex: "Dæmi: Ég ætla að klára heimanámið og fara <b>síðan</b> út að hjóla.",
+        translations: `
+            <div class="lang-block">Enska: <b>Then / After</b> - Means the same as "after" or "later". Shows sequence.<br><i>Ex: I plan to finish my homework and <b>then</b> go cycling.</i></div>
+            <div class="lang-block">Pólska: <b>Następnie / Potem</b> - Oznacza to samo co "po" lub "później". Pokazuje kolejność.<br><i>Ex: Zamierzam skończyć zadanie domowe, a <b>potem</b> iść pojeździć na rowerze.</i></div>
+            <div class="lang-block">Litháíska: <b>Tada / Vėliau</b> - Reiškia tą patį, ką "po to" ar "vėliau". Parodo seką.<br><i>Ex: Planuoju baigti namų darbus, o <b>tada</b> eiti pasivažinėti dviračiu.</i></div>
+            <div class="lang-block">Spænska: <b>Entonces / Después</b> - Significa lo mismo que "después" o "más tarde".<br><i>Ex: Planeo terminar mi tarea y <b>después</b> salir a andar en bicicleta.</i></div>
+            <div class="lang-block">Víetnamska: <b>Sau đó</b> - Có nghĩa giống như "sau" hoặc "muộn hơn". Chỉ trình tự.<br><i>Ex: Tôi định làm xong bài tập về nhà và <b>sau đó</b> đi đạp xe.</i></div>
+            <div class="lang-block">Arabíska: <b>ثم / بعد ذلك</b> - تعني نفس "بعد" أو "لاحقًا". توضح تسلسل الأحداث.<br><i>Ex: أخطط لإنهاء واجباتي المدرسية <b>ثم</b> الذهاب لركوب الدراجة.</i></div>
+            <div class="lang-block">Rússneska: <b>Затем / Потом</b> - Означает то же самое, что «после» или «позже».<br><i>Ex: Я планирую закончить домашнее задание, а <b>затем</b> пойти кататься на велосипеде.</i></div>
+            <div class="lang-block">Úkraínska: <b>Потім / Після цього</b> - Означає те саме, що «після» або «пізніше».<br><i>Ex: Я планую закінчити домашнє завдання, а <b>потім</b> піти кататися на велосипеді.</i></div>
+            <div class="lang-block">Persneska: <b>سپس / بعد</b> - به معنای "بعد" یا "بعداً" است. توالی را نشان می‌دهد.<br><i>Ex: من قصد دارم تکالیفم را تمام کنم و <b>سپس</b> به دوچرخه سواری بروم.</i></div>
+        `
+    },
+    { 
+        word: "Auka",
+        def: "Að gera meira af einhverju, bæta við eða stækka.",
+        ex: "Dæmi: Ég ætla að reyna að <b>auka</b> hreyfingu í mínu daglega lífi.",
+        translations: `
+            <div class="lang-block">Enska: <b>Increase / Add</b> - To do more of something, add to or expand.<br><i>Ex: I am going to try to <b>increase</b> physical activity in my daily life.</i></div>
+            <div class="lang-block">Pólska: <b>Zwiększyć / Dodać</b> - Robić czegoś więcej, dodać lub powiększyć.<br><i>Ex: Zamierzam spróbować <b>zwiększyć</b> aktywność fizyczną w moim codziennym życiu.</i></div>
+            <div class="lang-block">Litháíska: <b>Padidinti</b> - Daryti kažko daugiau, pridėti ar išplėsti.<br><i>Ex: Bandysiu <b>padidinti</b> fizinį aktyvumą savo kasdieniame gyvenime.</i></div>
+            <div class="lang-block">Spænska: <b>Aumentar</b> - Hacer más de algo, añadir o ampliar.<br><i>Ex: Voy a intentar <b>aumentar</b> la actividad física en mi vida diaria.</i></div>
+            <div class="lang-block">Víetnamska: <b>Tăng cường</b> - Làm nhiều hơn một cái gì đó, thêm hoặc mở rộng.<br><i>Ex: Tôi sẽ cố gắng <b>tăng cường</b> hoạt động thể chất trong cuộc sống hàng ngày.</i></div>
+            <div class="lang-block">Arabíska: <b>زيادة</b> - القيام بالمزيد من شيء ما، إضافته أو توسيعه.<br><i>Ex: سأحاول <b>زيادة</b> النشاط البدني في حياتي اليومية.</i></div>
+            <div class="lang-block">Rússneska: <b>Увеличить</b> - Делать чего-то больше, добавлять или расширять.<br><i>Ex: Я постараюсь <b>увеличить</b> физическую активность в своей повседневной жизни.</i></div>
+            <div class="lang-block">Úkraínska: <b>Збільшити</b> - Робити чогось більше, додавати або розширювати.<br><i>Ex: Я постараюся <b>збільшити</b> фізичну активність у своєму повсякденному житті.</i></div>
+            <div class="lang-block">Persneska: <b>افزایش دادن</b> - انجام کارهای بیشتر، افزودن یا گسترش.<br><i>Ex: من سعی خواهم کرد فعالیت بدنی را در زندگی روزمره خود <b>افزایش</b> دهم.</i></div>
+        `
+    },
+    { 
+        word: "Heldur",
+        def: "Notað til að velja eitthvað annað í staðinn (á eftir neitun: ekki þetta, heldur hitt).",
+        ex: "Dæmi: Ég ætla ekki að horfa á sjónvarpið, <b>heldur</b> ætla ég að lesa bók.",
+        translations: `
+            <div class="lang-block">Enska: <b>Rather / But</b> - Used to choose something else instead (not this, but that).<br><i>Ex: I am not going to watch TV, <b>but rather</b> I will read a book.</i></div>
+            <div class="lang-block">Pólska: <b>Raczej / Lecz</b> - Używane do wybrania czegoś innego zamiast.<br><i>Ex: Nie będę oglądać telewizji, <b>lecz</b> raczej przeczytam książkę.</i></div>
+            <div class="lang-block">Litháíska: <b>O / Bet (greičiau)</b> - Naudojamas pasirinkti kažką kitą vietoj.<br><i>Ex: Aš nežiūrėsiu televizoriaus, <b>o</b> geriau paskaitysiu knygą.</i></div>
+            <div class="lang-block">Spænska: <b>Sino / Más bien</b> - Se usa para elegir algo más en su lugar.<br><i>Ex: No voy a ver la televisión, <b>sino</b> que leeré un libro.</i></div>
+            <div class="lang-block">Víetnamska: <b>Hơn là / Mà là</b> - Được sử dụng để chọn thứ khác để thay thế.<br><i>Ex: Tôi sẽ không xem TV <b>mà là</b> sẽ đọc sách.</i></div>
+            <div class="lang-block">Arabíska: <b>بل</b> - يستخدم لاختيار شيء آخر بدلاً منه.<br><i>Ex: لن أشاهد التلفزيون، <b>بل</b> سأقرأ كتابًا.</i></div>
+            <div class="lang-block">Rússneska: <b>А / Скорее</b> - Используется для выбора чего-то другого взамен.<br><i>Ex: Я не буду смотреть телевизор, <b>а</b> скорее почитаю книгу.</i></div>
+            <div class="lang-block">Úkraínska: <b>А / Швидше</b> - Використовується для вибору чогось іншого натомість.<br><i>Ex: Я не буду дивитися телевізор, <b>а</b> скоріше почитаю книгу.</i></div>
+            <div class="lang-block">Persneska: <b>بلکه / ترجیحاً</b> - برای انتخاب چیز دیگری به جای آن استفاده می شود.<br><i>Ex: من تلویزیون تماشا نمی‌کنم، <b>بلکه</b> یک کتاب می‌خوانم.</i></div>
+        `
+    }
+];
+
+let currentIndex = 0;
+let recognition;
+let isRecording = false;
+let autoAdvanceTimer = null;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'is-IS';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    // Kveikir rétt á takkanum
+    recognition.onstart = function() {
+        isRecording = true;
+        const btn = document.getElementById('record-btn');
+        btn.innerText = "🛑 Stöðva";
+        btn.classList.add('recording');
+        document.getElementById('result').innerText = "Hlusta...";
+        document.getElementById('spoken').innerText = "";
+    };
+
+    // Slekkur alltaf á takkanum þegar upptöku lýkur (líka þótt ekkert heyrist)
+    recognition.onend = function() {
+        isRecording = false;
+        const btn = document.getElementById('record-btn');
+        if (btn) {
+            btn.innerText = "🎤 Tala";
+            btn.classList.remove('recording');
+        }
+    };
+
+    // Grípur villur ef hljóðneminn frýs eða heyrist ekkert
+    recognition.onerror = function(event) {
+        console.error("Villa í upptöku: " + event.error);
+        document.getElementById('result').innerText = "Vandræði með hljóðnema. Reyndu aftur.";
+    };
+
+    recognition.onresult = function(event) {
+        let spoken = event.results[0][0].transcript;
+        
+        spoken = spoken.trim();
+        if (spoken.length > 0) {
+            spoken = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+            if (!spoken.match(/[.!?]$/)) {
+                spoken += ".";
+            }
+        }
+
+        document.getElementById('spoken').innerText = `Þú sagðir: "${spoken}"`;
+        
+        const targetWordOnly = exerciseData[currentIndex].word;
+        const score = compareSingleWord(targetWordOnly, spoken);
+        
+        document.getElementById('result').innerText = `Einkunn: ${score}%`;
+
+        localStorage.setItem('score_' + currentIndex, score);
+        localStorage.setItem('text_' + currentIndex, spoken);
+        updateProgress();
+
+        if (score === 100) {
+            autoAdvanceTimer = setTimeout(() => {
+                nextExercise();
+            }, 1500); 
+        }
+    };
+} else {
+    alert("Þessi vafri styður ekki talgreiningu. Notaðu Chrome eða Edge á tölvu.");
+}
+
+function toggleRecord() {
+    if (!recognition) return;
+    if (isRecording) {
+        recognition.stop();
+    } else {
+        try {
+            recognition.start();
+        } catch(e) {
+            console.error("Gat ekki byrjað upptöku: " + e);
+        }
+    }
+}
+
+window.onload = () => { 
+    localStorage.clear(); 
+    updateUI(); 
+};
+
+function updateProgress() {
+    let correctCount = 0;
+    for (let i = 0; i < exerciseData.length; i++) {
+        if (localStorage.getItem('score_' + i) === '100') {
+            correctCount++;
+        }
+    }
+    const percent = (correctCount / exerciseData.length) * 100;
+    document.getElementById('progress-bar').style.width = percent + '%';
+    return correctCount;
+}
+
+function updateUI() {
+    clearTimeout(autoAdvanceTimer); 
+    const correctCount = updateProgress();
+
+    if (currentIndex >= exerciseData.length) {
+        if (correctCount === exerciseData.length) {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: 100%;"></div></div>
+                <h1 style="color: #34a853; font-size: 2.5em;">Frábært! Þú náðir 100% árangri! 🎉</h1>
+                <p style="font-size: 1.2em; color: #555;">Skrifaðu nafnið þitt hér að neðan til að sækja viðurkenningarskjalið þitt.</p>
+                <input type="text" id="studentName" placeholder="Skrifaðu nafnið þitt hér" autocomplete="off"><br>
+                <button class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
+                <br><br>
+                <button class="btn" style="background-color: #5f6368;" onclick="location.reload()">🔄 Byrja aftur</button>
+            `;
+        } else {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: ${(correctCount/exerciseData.length)*100}%;"></div></div>
+                <h1 style="color: #fbbc05; font-size: 2em;">Þú ert næstum því búin(n)!</h1>
+                <p style="font-size: 1.2em;">Þú hefur klárað ${correctCount} af ${exerciseData.length} orðum með 100% árangri.</p>
+                <p style="font-size: 1.1em; color: #555;">Farðu til baka og reyndu aftur við þau sem vantaði upp á til að fá skjalið.</p>
+                <button class="btn" style="background-color: #5f6368;" onclick="currentIndex = 0; updateUI();">⬅️ Fara til baka á fyrsta orð</button>
+            `;
+        }
+        return;
+    }
+
+    const curr = exerciseData[currentIndex];
+    document.getElementById('target-word').innerHTML = `<b>${curr.word}</b>`;
+    document.getElementById('definition').innerText = curr.def;
+    document.getElementById('example').innerHTML = curr.ex; // Breytt í innerHTML til að <b> virki
+    document.getElementById('counter').innerText = `Orð ${currentIndex + 1} af ${exerciseData.length}`;
+    document.getElementById('media-box').innerHTML = curr.translations;
+
+    const savedScore = localStorage.getItem('score_' + currentIndex);
+    const savedText = localStorage.getItem('text_' + currentIndex);
+
+    if (savedScore) {
+        document.getElementById('result').innerText = `Einkunn: ${savedScore}%`;
+        document.getElementById('spoken').innerText = `Þú sagðir: "${savedText}"`;
+    } else {
+        document.getElementById('result').innerText = "";
+        document.getElementById('spoken').innerText = "";
+    }
+}
+
+function nextExercise() {
+    currentIndex++;
+    updateUI();
+}
+
+function prevExercise() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        updateUI();
+    }
+}
+
+function compareSingleWord(target, spoken) {
+    const clean = s => s.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").trim();
+    const targetClean = clean(target);
+    const spokenClean = clean(spoken);
+    
+    if (spokenClean === targetClean) return 100;
+    
+    const w1 = targetClean.split(/\s+/); 
+    const w2 = spokenClean.split(/\s+/);
+    let m = 0; 
+    w1.forEach(w => { if(w2.includes(w)) m++; });
+    
+    let rawScore = Math.round((m / Math.max(w1.length, w2.length)) * 100) || 0;
+    const allowedValues = [0, 10, 30, 50, 70, 90, 100];
+    
+    return allowedValues.reduce((prev, curr) => {
+        return (Math.abs(curr - rawScore) < Math.abs(prev - rawScore) ? curr : prev);
+    });
+}
+
+function downloadCert() {
+    const studentNameInput = document.getElementById('studentName');
+    const studentName = studentNameInput ? studentNameInput.value.trim() : "";
+    
+    if (studentName === "") {
+        alert("Vinsamlegast skrifaðu nafnið þitt fyrst!");
+        return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = '#1a73e8';
+    ctx.lineWidth = 15;
+    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+    ctx.strokeStyle = '#fbbc05';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+    
+    ctx.fillStyle = '#1a73e8';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 50px Arial';
+    ctx.fillText('Viðurkenning', canvas.width / 2, 140);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('Þetta skjal staðfestir að', canvas.width / 2, 220);
+    
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 45px Arial';
+    ctx.fillText(studentName, canvas.width / 2, 290);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('hefur lokið æfingunni með glæsibrag:', canvas.width / 2, 360);
+
+    ctx.fillStyle = '#1a73e8';
+    ctx.font = 'bold 35px Arial';
+    ctx.fillText('1 - 10 algengustu námsorðin', canvas.width / 2, 420);
+    
+    ctx.fillStyle = '#34a853';
+    ctx.font = 'italic 28px Arial';
+    ctx.fillText('Frábær árangur! Haltu áfram að æfa þig.', canvas.width / 2, 490);
+
+    const dateString = new Date().toLocaleDateString('is-IS');
+    ctx.fillStyle = '#666666';
+    ctx.font = '18px Arial';
+    ctx.fillText('Dagsetning: ' + dateString, canvas.width / 2, 540);
+    
+    const link = document.createElement('a');
+    link.download = `Vidurkenning_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+</script>
+
+</body>
+</html>
